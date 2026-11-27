@@ -143,7 +143,7 @@ export default function LayoutManagement() {
             showSuccess("အောင်မြင်ပါသည်", "Home Page Layout update လိုက်ပါပြီ။");
             setHasChanges(false);
             refetch();
-        } catch (error) {
+        } catch {
             showError("မအောင်မြင်ပါ", "Layout update လုပ်ရာတွင် အဆင်မပြေပါ။");
         }
     };

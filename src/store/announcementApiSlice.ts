@@ -37,7 +37,7 @@ export interface UploadAnnouncementImageResponse {
 export const announcementApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAllAnnouncements: builder.query<Announcement[], void>({
-            query: () => '/announcements',
+            query: () => '/announcements?limit=500',
             transformResponse: (res: AnnouncementsResponse) => res.announcements || [],
             providesTags: (result) =>
                 result

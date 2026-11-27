@@ -39,6 +39,7 @@ export function ImageWithSkeleton({
                     className={cn(
                         "w-full h-full object-cover transition-opacity duration-700",
                         isLoaded ? "opacity-100" : "opacity-0",
+                        className,
                         imageClassName
                     )}
                     {...(props as any)}

@@ -5,6 +5,7 @@ import Link from '@tiptap/extension-link'
 import { Bold, Italic, List, ListOrdered, Image as ImageIcon, Link as LinkIcon } from 'lucide-react'
 import { useUploadImageToS3Mutation } from '../../store/newsApiSlice'
 import { useModal } from '../../context/ModalContext'
+import { getSafeExternalUrl } from '../../lib/sanitize'
 
 interface TipTapEditorProps {
     content: string;
@@ -53,7 +54,7 @@ export default function TipTapEditor({ content, onChange }: TipTapEditorProps) {
 
             try {
                 const formData = new FormData();
-                formData.append("file", file);
+                formData.append("images", file);
 
                 // RTK Query upload hitting backend S3 bucket
                 const result = await uploadImageToS3(formData).unwrap();
@@ -78,7 +79,12 @@ export default function TipTapEditor({ content, onChange }: TipTapEditorProps) {
             editor.chain().focus().extendMarkRange('link').unsetLink().run();
             return;
         }
-        editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+        const safeUrl = getSafeExternalUrl(url);
+        if (!safeUrl) {
+            showError("မအောင်မြင်ပါ", "http:// သို့မဟုတ် https:// URL အမှန်ကိုသာ ထည့်သွင်းပါ။");
+            return;
+        }
+        editor.chain().focus().extendMarkRange('link').setLink({ href: safeUrl }).run();
     };
 
     const MenuBar = () => {

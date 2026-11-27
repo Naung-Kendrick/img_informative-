@@ -95,12 +95,24 @@ function App() {
               <Route index element={<DashboardOverview />} />
               <Route path="profile" element={<Profile />} />
 
-              {/* Admin (role 2+): News, Activities, Reports */}
-              <Route path="reports" element={<ReportsManagement />} />
+              {/* Admin (role 2+): Reports, Edit News, News Interactions; Staff (1+) can browse & submit Pending news */}
+              <Route path="reports" element={
+                <RoleGuard minRole={2}>
+                  <ReportsManagement />
+                </RoleGuard>
+              } />
               <Route path="news" element={<NewsManagement />} />
               <Route path="news/new" element={<CreateNews />} />
-              <Route path="news/interactions/:id" element={<NewsInteractionsManagement />} />
-              <Route path="news/edit/:id" element={<EditNews />} />
+              <Route path="news/interactions/:id" element={
+                <RoleGuard minRole={2}>
+                  <NewsInteractionsManagement />
+                </RoleGuard>
+              } />
+              <Route path="news/edit/:id" element={
+                <RoleGuard minRole={2}>
+                  <EditNews />
+                </RoleGuard>
+              } />
               <Route path="activities" element={<ActivitiesManagement />} />
 
               {/* Root Admin (role 3) only — all other CMS & management */}

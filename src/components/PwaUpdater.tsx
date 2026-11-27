@@ -1,7 +1,6 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { RefreshCw, Download, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-// import { useModal } from '../context/ModalContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /**
@@ -12,23 +11,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function PwaUpdater() {
     const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
     const [showInstallBtn, setShowInstallBtn] = useState(false);
-    // const { showSuccess } = useModal();
 
     const {
-        offlineReady: [offlineReady, setOfflineReady],
+        offlineReady: [, setOfflineReady],
         needRefresh: [needRefresh, setNeedRefresh],
         updateServiceWorker,
     } = useRegisterSW({
-        onRegistered(r: ServiceWorkerRegistration | undefined) {
-            console.log('SW Registered:', r);
-        },
         onRegisterError(error: any) {
             console.error('SW Registration Error:', error);
         },
     });
 
     useEffect(() => {
-        // 1. Handle Install Prompt
         const handler = (e: any) => {
             e.preventDefault();
             setDeferredPrompt(e);
@@ -36,17 +30,8 @@ export default function PwaUpdater() {
         };
 
         window.addEventListener('beforeinstallprompt', handler);
-
-        // 2. Handle Feedback (Disabled as per user request to remove notice box)
-        /*
-        if (offlineReady) {
-            showSuccess('ဗားရှင်းအသစ်', 'အော့ဖ်လိုင်း အသုံးပြုရန် အဆင်သင့်ဖြစ်ပါပြီ။');
-            setOfflineReady(false);
-        }
-        */
-
         return () => window.removeEventListener('beforeinstallprompt', handler);
-    }, [offlineReady, setOfflineReady]);
+    }, []);
 
     const handleInstall = async () => {
         if (!deferredPrompt) return;

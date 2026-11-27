@@ -20,12 +20,23 @@ export interface AuthState {
 
 // Check local storage for existing token/user on app load
 const storedToken = localStorage.getItem('token');
-const storedUser = localStorage.getItem('user');
+function loadStoredUser(): User | null {
+    const raw = localStorage.getItem('user');
+    if (!raw) return null;
+    try {
+        return JSON.parse(raw) as User;
+    } catch {
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        return null;
+    }
+}
 
+const initialUser = loadStoredUser();
 const initialState: AuthState = {
-    token: storedToken ? storedToken : null,
-    user: storedUser ? JSON.parse(storedUser) : null,
-    isAuthenticated: !!storedToken,
+    token: initialUser && storedToken ? storedToken : null,
+    user: initialUser,
+    isAuthenticated: Boolean(initialUser && storedToken),
 };
 
 const authSlice = createSlice({

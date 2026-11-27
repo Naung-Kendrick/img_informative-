@@ -87,7 +87,7 @@ export default function Profile() {
             const result = await uploadAvatar(formData).unwrap();
             dispatch(updateUser(result.user));
             showSuccess("အောင်မြင်ပါသည်", "ပရိုဖိုင်ပုံကို အောင်မြင်စွာ တင်ပြီးပါပြီ။");
-        } catch (err: any) {
+        } catch {
             showError("မအောင်မြင်ပါ", "ပုံတင်ခြင်း မအောင်မြင်ပါ။");
         }
     };
@@ -236,7 +236,7 @@ export default function Profile() {
                                         onChange={(e) => setNewPassword(e.target.value)}
                                         className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none"
                                         required
-                                        minLength={6}
+                                        minLength={8}
                                         disabled={passwordStatus === "loading"}
                                     />
                                 </div>

@@ -17,12 +17,10 @@ const ROLES = [
 export default function UserManagement() {
     const { user: currentUser } = useSelector((state: RootState) => state.auth);
     const { showSuccess, showError } = useModal();
+    const isRootAdmin = Boolean(currentUser && currentUser.role === 3);
 
-    // Access control: only Root Admin (role 3) can access and manage users
-    if (!currentUser || currentUser.role !== 3) return null;
-
-    // RTK Query Hooks
-    const { data: users, isLoading, isError, refetch } = useGetUsersQuery();
+    // RTK Query Hooks (must run unconditionally before early return)
+    const { data: users, isLoading, isError, refetch } = useGetUsersQuery(undefined, { skip: !isRootAdmin });
     const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
     const [updateUserRole, { isLoading: isUpdating }] = useUpdateUserRoleMutation();
     const [updateUserStatus, { isLoading: isStatusUpdating }] = useUpdateUserStatusMutation();
@@ -38,6 +36,9 @@ export default function UserManagement() {
     const [createPassword, setCreatePassword] = useState("");
     const [createPhone, setCreatePhone] = useState("");
     const [createRole, setCreateRole] = useState(1);
+
+    // Access control: only Root Admin (role 3) can access and manage users
+    if (!isRootAdmin || !currentUser) return null;
 
     const handleRoleChange = async (userId: string, newRole: number) => {
         try {
@@ -391,7 +392,7 @@ export default function UserManagement() {
                                         <input
                                             type="password"
                                             required
-                                            minLength={6}
+                                            minLength={8}
                                             value={createPassword}
                                             onChange={(e) => setCreatePassword(e.target.value)}
                                             placeholder="••••••••"

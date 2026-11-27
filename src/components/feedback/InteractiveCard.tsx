@@ -40,23 +40,3 @@ export function InteractiveCard({ children, className, ...props }: InteractiveCa
         </motion.div>
     );
 }
-
-/**
- * Smaller version for item listing or utility cards
- */
-export function MiniInteractiveCard({ children, className, ...props }: InteractiveCardProps) {
-    return (
-        <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className={cn(
-                "rounded-lg border p-3 bg-background/50 backdrop-blur-sm transition-colors",
-                "hover:bg-accent/50 hover:border-primary/20",
-                className
-            )}
-            {...props}
-        >
-            {children}
-        </motion.div>
-    );
-}

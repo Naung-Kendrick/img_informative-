@@ -41,7 +41,7 @@ export const authApiSlice = apiSlice.injectEndpoints({
         }),
         googleLogin: builder.mutation<LoginResponse, GoogleLoginRequest>({
             query: (credentials) => ({
-                url: '/users/google-login',
+                url: '/api/auth/google',
                 method: 'POST',
                 body: credentials,
             }),

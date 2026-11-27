@@ -25,6 +25,34 @@ export function sanitizeHtml(dirty: string): string {
 }
 
 /**
+ * Validate external URLs to allow only safe http(s) protocols.
+ */
+export function getSafeExternalUrl(url?: string): string | null {
+    if (!url) return null;
+    const trimmed = url.trim();
+    if (!trimmed || trimmed === "#") return null;
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.href;
+        }
+    } catch {
+        return null;
+    }
+    return null;
+}
+
+function decodeBasicEntities(text: string): string {
+    return text
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+}
+
+/**
  * Strip all HTML tags, decode HTML entities (like &nbsp;), and return plain text (for previews).
  */
 export function stripHtml(html: string, maxLength = 160): string {
@@ -43,25 +71,12 @@ export function stripHtml(html: string, maxLength = 160): string {
             const parser = new DOMParser();
             const doc = parser.parseFromString(plain, "text/html");
             plain = doc.documentElement.textContent || plain;
-        } catch (e) {
-            // Fallback for simple entity replacement
-            plain = plain
-                .replace(/&nbsp;/g, " ")
-                .replace(/&amp;/g, "&")
-                .replace(/&lt;/g, "<")
-                .replace(/&gt;/g, ">")
-                .replace(/&quot;/g, '"')
-                .replace(/&#39;/g, "'");
+        } catch {
+            plain = decodeBasicEntities(plain);
         }
     } else {
         // Fallback if running outside of browser context (e.g. tests)
-        plain = plain
-            .replace(/&nbsp;/g, " ")
-            .replace(/&amp;/g, "&")
-            .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">")
-            .replace(/&quot;/g, '"')
-            .replace(/&#39;/g, "'");
+        plain = decodeBasicEntities(plain);
     }
     
     // Replace non-breaking spaces (\u00A0) with standard spaces

@@ -86,19 +86,6 @@ export const districtApiSlice = apiSlice.injectEndpoints({
             }),
             invalidatesTags: [{ type: 'District', id: 'LIST' }],
         }),
-
-        uploadDistrictImage: builder.mutation<{ success: boolean; url: string }, FormData>({
-            query: (formData) => ({
-                url: '/districts/upload',
-                // There is no /districts/upload route created. Actually it's not created.
-                // Wait, in district.route.ts we don't have separate upload route? 
-                // Ah! We can use standard user-file-upload or just pass formData to /districts directly if using multer on the POST.
-                // But since we built a freeform cropper earlier, I should check how we uploaded images in CreateCategory or CreateNews.
-                // Or I can send FormData directly to createDistrict (POST /districts with multipart/form-data).
-                method: 'POST',
-                body: formData,
-            }),
-        }),
     }),
     overrideExisting: false,
 });
@@ -110,5 +97,4 @@ export const {
     useUpdateDistrictMutation,
     useDeleteDistrictMutation,
     useReorderDistrictsMutation,
-    useUploadDistrictImageMutation, // if needed
 } = districtApiSlice;

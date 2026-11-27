@@ -5,6 +5,7 @@ import { Button } from "../components/ui/button";
 import { Skeleton } from "../components/ui/skeleton";
 import NetworkErrorState from "../components/ui/NetworkErrorState";
 import { useTranslation } from "react-i18next";
+import { getSafeExternalUrl } from "../lib/sanitize";
 
 export default function Districts() {
     const { t } = useTranslation();
@@ -127,18 +128,21 @@ export default function Districts() {
 
                                     {/* Action Button */}
                                     <div className="mt-auto w-full">
-                                        {district.mapUrl && district.mapUrl !== "#" ? (
-                                            <a href={district.mapUrl} target="_blank" rel="noreferrer" className="w-full block">
-                                                <Button variant="outline" className="w-full font-bold text-primary border-primary/20 hover:bg-primary/10 hover:text-primary py-6 transition-all duration-300">
-                                                    {t("districts.viewMap")}
-                                                    <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                                        {(() => {
+                                            const safeMapUrl = getSafeExternalUrl(district.mapUrl);
+                                            return safeMapUrl ? (
+                                                <a href={safeMapUrl} target="_blank" rel="noopener noreferrer" className="w-full block">
+                                                    <Button variant="outline" className="w-full font-bold text-primary border-primary/20 hover:bg-primary/10 hover:text-primary py-6 transition-all duration-300">
+                                                        {t("districts.viewMap")}
+                                                        <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                                                    </Button>
+                                                </a>
+                                            ) : (
+                                                <Button variant="outline" className="w-full font-bold text-muted-foreground border-border cursor-default bg-muted/50 py-6 opacity-60">
+                                                    {t("districts.noMap")}
                                                 </Button>
-                                            </a>
-                                        ) : (
-                                            <Button variant="outline" className="w-full font-bold text-muted-foreground border-border cursor-default bg-muted/50 py-6 opacity-60">
-                                                {t("districts.noMap")}
-                                            </Button>
-                                        )}
+                                            );
+                                        })()}
                                     </div>
                                 </div>
                             </div>

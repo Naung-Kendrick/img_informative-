@@ -223,10 +223,6 @@
   .container-narrow {
     @apply w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8;
   }
-
-  .container-content {
-    @apply w-full max-w-3xl mx-auto px-3 sm:px-6 lg:px-8;
-  }
 }
 
 @layer utilities {

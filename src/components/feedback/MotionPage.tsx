@@ -26,24 +26,3 @@ export function MotionPage({ children, className, ...props }: MotionPageProps) {
         </motion.div>
     );
 }
-
-/**
- * For staggered list items.
- */
-export function MotionStaggerItem({ children, className, index = 0, ...props }: MotionPageProps & { index?: number }) {
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-                duration: 0.4,
-                delay: index * 0.05,
-                ease: [0.23, 1, 0.32, 1]
-            }}
-            className={className}
-            {...props}
-        >
-            {children}
-        </motion.div>
-    );
-}

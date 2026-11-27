@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Facebook, MessageCircle, Send, Mail, Phone, MapPin } from "lucide-react"
 import { useGetContactInfoQuery } from "../store/contactInfoApiSlice"
+import { getSafeExternalUrl } from "../lib/sanitize"
 
 const Footer = () => {
     const { t, i18n } = useTranslation();
@@ -41,18 +42,18 @@ const Footer = () => {
                             The official portal for immigration services, news, and policy updates of the Ta'ang Land Government. Committed to transparency, and public service.
                         </p>
                         <div className="flex items-center gap-3">
-                            {info?.facebook && (
-                                <a href={info.facebook} target="_blank" rel="noreferrer" className="h-10 w-10 flex items-center justify-center rounded-sm bg-background/5 border border-background/10 hover:bg-primary hover:border-primary text-background/50 hover:text-background transition-all duration-300">
+                            {getSafeExternalUrl(info?.facebook) && (
+                                <a href={getSafeExternalUrl(info?.facebook)!} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-sm bg-background/5 border border-background/10 hover:bg-primary hover:border-primary text-background/50 hover:text-background transition-all duration-300">
                                     <Facebook size={18} />
                                 </a>
                             )}
-                            {info?.telegram && (
-                                <a href={info.telegram} target="_blank" rel="noreferrer" className="h-10 w-10 flex items-center justify-center rounded-sm bg-background/5 border border-background/10 hover:bg-primary hover:border-primary text-background/50 hover:text-background transition-all duration-300">
+                            {getSafeExternalUrl(info?.telegram) && (
+                                <a href={getSafeExternalUrl(info?.telegram)!} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-sm bg-background/5 border border-background/10 hover:bg-primary hover:border-primary text-background/50 hover:text-background transition-all duration-300">
                                     <Send size={18} />
                                 </a>
                             )}
-                            {info?.viber && (
-                                <a href={info.viber} target="_blank" rel="noreferrer" className="h-10 w-10 flex items-center justify-center rounded-sm bg-background/5 border border-background/10 hover:bg-primary hover:border-primary text-background/50 hover:text-background transition-all duration-300">
+                            {getSafeExternalUrl(info?.viber) && (
+                                <a href={getSafeExternalUrl(info?.viber)!} target="_blank" rel="noopener noreferrer" className="h-10 w-10 flex items-center justify-center rounded-sm bg-background/5 border border-background/10 hover:bg-primary hover:border-primary text-background/50 hover:text-background transition-all duration-300">
                                     <MessageCircle size={18} />
                                 </a>
                             )}

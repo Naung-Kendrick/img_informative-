@@ -46,7 +46,7 @@ export interface UploadImageResponse {
 export const newsApiSlice = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         getAllNews: builder.query<News[], void>({
-            query: () => '/news',
+            query: () => '/news?limit=500',
             transformResponse: (res: NewsResponse) => res.news || [],
             providesTags: (result) =>
                 result

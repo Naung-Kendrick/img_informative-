@@ -48,7 +48,7 @@ export default function Login() {
     const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
         try {
             if (!credentialResponse.credential) return;
-            
+
             const loginData = await googleLogin({ token: credentialResponse.credential }).unwrap();
 
             dispatch(
@@ -189,7 +189,6 @@ export default function Login() {
                         <div className="w-full flex justify-center [&>div]:w-full [&>div>div]:w-full [&>div>div>iframe]:w-full hover:scale-[1.02] transition-transform duration-300 relative z-10">
                             <GoogleLogin
                                 onSuccess={handleGoogleSuccess}
-                                onError={() => console.log('Login Failed')}
                                 useOneTap
                                 theme="filled_blue"
                                 shape="rectangular"

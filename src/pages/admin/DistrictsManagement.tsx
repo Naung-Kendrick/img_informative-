@@ -6,6 +6,7 @@ import { Plus, Trash2, MapPin, Phone, Eye, Edit, UserCircle, GripVertical, Save,
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { useModal } from "../../context/ModalContext";
+import { getSafeExternalUrl } from "../../lib/sanitize";
 
 // DnD Kit Imports
 import {
@@ -100,11 +101,14 @@ function SortableDistrictRow({
             </td>
             <td className="px-6 py-4 text-right">
                 <div className="flex justify-end gap-2 items-center">
-                    {district.mapUrl && (
-                        <a href={district.mapUrl} target="_blank" rel="noreferrer" className="p-2 text-slate-400 hover:text-blue-600 transition-colors" title="မြေပုံကြည့်ရန်">
-                            <Eye size={18} />
-                        </a>
-                    )}
+                    {(() => {
+                        const safeMapUrl = getSafeExternalUrl(district.mapUrl);
+                        return safeMapUrl ? (
+                            <a href={safeMapUrl} target="_blank" rel="noreferrer" className="p-2 text-slate-400 hover:text-blue-600 transition-colors" title="မြေပုံကြည့်ရန်">
+                                <Eye size={18} />
+                            </a>
+                        ) : null;
+                    })()}
                     <Link
                         to={`/admin/districts/edit/${district._id}`}
                         className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-blue-100"
