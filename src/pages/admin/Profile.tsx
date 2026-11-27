@@ -5,6 +5,7 @@ import { updateUser } from "../../store/authSlice";
 import type { RootState } from "../../store";
 import { User, Mail, Camera, Save, Key, ShieldCheck } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 // Micro-Interaction Components
 import { MotionPage } from "../../components/feedback/MotionPage";
@@ -42,9 +43,9 @@ export default function Profile() {
             setProfileStatus("success");
             showSuccess("အောင်မြင်ပါသည်", "ပရိုဖိုင် အချက်အလက်များကို သိမ်းဆည်းပြီးပါပြီ။");
             setTimeout(() => setProfileStatus("idle"), 3000);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setProfileStatus("error");
-            showError("မအောင်မြင်ပါ", err.data?.message || "ပြင်ဆင်ခြင်း မအောင်မြင်ပါ။");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ပြင်ဆင်ခြင်း မအောင်မြင်ပါ။"));
             setTimeout(() => setProfileStatus("idle"), 3000);
         }
     };
@@ -65,9 +66,9 @@ export default function Profile() {
             setPasswordStatus("success");
             showSuccess("အောင်မြင်ပါသည်", "စကားဝှက်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ။");
             setTimeout(() => setPasswordStatus("idle"), 3000);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setPasswordStatus("error");
-            showError("မအောင်မြင်ပါ", err.data?.message || "စကားဝှက်ပြောင်းလဲခြင်း မအောင်မြင်ပါ။");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "စကားဝှက်ပြောင်းလဲခြင်း မအောင်မြင်ပါ။"));
             setTimeout(() => setPasswordStatus("idle"), 3000);
         }
     };

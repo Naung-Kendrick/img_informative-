@@ -143,11 +143,11 @@ export default function ActivitiesManagement() {
                                             <div className="flex flex-col gap-1">
                                                 <div className="flex items-center gap-2">
                                                     <Calendar size={12} className="text-slate-400" />
-                                                    <span className="text-sm">{new Date(item.createdAt || Date.now()).toLocaleDateString("en-GB")}</span>
+                                                    <span className="text-sm">{item.createdAt ? new Date(item.createdAt).toLocaleDateString("en-GB") : "-"}</span>
                                                 </div>
                                                 <div className="flex items-center gap-2 ml-5">
                                                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                                                        {new Date(item.createdAt || Date.now()).toLocaleTimeString("en-GB", { hour: '2-digit', minute: '2-digit', hour12: true })}
+                                                        {item.createdAt ? new Date(item.createdAt).toLocaleTimeString("en-GB", { hour: '2-digit', minute: '2-digit', hour12: true }) : "-"}
                                                     </span>
                                                 </div>
                                             </div>

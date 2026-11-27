@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import {
     useGetAboutContentQuery,
     useSaveAboutContentMutation
@@ -6,6 +6,7 @@ import {
 import { useUploadImageToS3Mutation } from "../../store/newsApiSlice";
 import { Loader2, UploadCloud, ImageIcon, X, Save } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function AboutManagement() {
     const { data, isLoading: isFetching } = useGetAboutContentQuery({});
@@ -40,22 +41,22 @@ export default function AboutManagement() {
     const fileInput2Ref = useRef<HTMLInputElement>(null);
 
     // Initialize state from existing data
-    useEffect(() => {
-        if (data?.about) {
-            setTitle(data.about.title || "");
-            setDescription(data.about.description || "");
-            setPolicy(data.about.policy || "");
-            setObjective(data.about.objective || "");
-            setDuty(data.about.duty || "");
-            setMainTasks(data.about.mainTasks || "");
-            setImagePreview(data.about.imageUrl || "");
-            setUniformDescription(data.about.uniformDescription || "");
-            setUniform1Name(data.about.uniform1Name || "");
-            setUniform2Name(data.about.uniform2Name || "");
-            setUniform1ImagePreview(data.about.uniform1Image || "");
-            setUniform2ImagePreview(data.about.uniform2Image || "");
-        }
-    }, [data]);
+    const [syncedAbout, setSyncedAbout] = useState<typeof data>(undefined);
+    if (data?.about && data !== syncedAbout) {
+        setSyncedAbout(data);
+        setTitle(data.about.title || "");
+        setDescription(data.about.description || "");
+        setPolicy(data.about.policy || "");
+        setObjective(data.about.objective || "");
+        setDuty(data.about.duty || "");
+        setMainTasks(data.about.mainTasks || "");
+        setImagePreview(data.about.imageUrl || "");
+        setUniformDescription(data.about.uniformDescription || "");
+        setUniform1Name(data.about.uniform1Name || "");
+        setUniform2Name(data.about.uniform2Name || "");
+        setUniform1ImagePreview(data.about.uniform1Image || "");
+        setUniform2ImagePreview(data.about.uniform2Image || "");
+    }
 
     // ── Handlers ────────────────────────────────────────────────────────────
     const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,7 +79,12 @@ export default function AboutManagement() {
         if (fileInputRef.current) fileInputRef.current.value = "";
     };
 
-    const handleUniformImageSelect = (e: React.ChangeEvent<HTMLInputElement>, setFile: any, setPreview: any, ref: any) => {
+    const handleUniformImageSelect = (
+        e: React.ChangeEvent<HTMLInputElement>,
+        setFile: React.Dispatch<React.SetStateAction<File | null>>,
+        setPreview: React.Dispatch<React.SetStateAction<string>>,
+        ref: React.RefObject<HTMLInputElement | null>
+    ) => {
         const file = e.target.files?.[0];
         if (!file) return;
         if (!file.type.startsWith("image/")) {
@@ -154,9 +160,9 @@ export default function AboutManagement() {
             setUniform1ImagePreview(finalUniform1Image);
             setUniform2ImagePreview(finalUniform2Image);
 
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("❌ Failed to save about content:", err);
-            const message = err?.data?.message || err?.message || "သိမ်းဆည်းခြင်း မအောင်မြင်ပါ။";
+            const message = getApiErrorMessage(err, "သိမ်းဆည်းခြင်း မအောင်မြင်ပါ။");
             showError("မအောင်မြင်ပါ", message);
         }
     };

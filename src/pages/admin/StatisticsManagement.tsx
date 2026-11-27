@@ -10,6 +10,7 @@ import {
 } from "../../store/statisticApiSlice";
 import { AlertCircle, Edit, Loader2, Plus, Trash2, X, BarChart2 } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function StatisticsManagement() {
     const { user } = useSelector((state: RootState) => state.auth);
@@ -90,8 +91,8 @@ export default function StatisticsManagement() {
             setIsModalOpen(false);
             setEditingStat(null);
             refetch();
-        } catch (err: any) {
-            showError("မအောင်မြင်ပါ", err?.data?.message || "လုပ်ဆောင်မှု မအောင်မြင်ပါ။");
+        } catch (err: unknown) {
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "လုပ်ဆောင်မှု မအောင်မြင်ပါ။"));
         }
     };
 
@@ -103,8 +104,8 @@ export default function StatisticsManagement() {
                 setDeleteModalOpen(false);
                 setStatToDelete(null);
                 refetch();
-            } catch (err: any) {
-                showError("မအောင်မြင်ပါ", err?.data?.message || "ဖျက်သိမ်းရန် မအောင်မြင်ပါ။");
+            } catch (err: unknown) {
+                showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ဖျက်သိမ်းရန် မအောင်မြင်ပါ။"));
             }
         }
     };

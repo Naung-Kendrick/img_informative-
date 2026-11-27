@@ -118,7 +118,7 @@ export default function NewsInteractionsManagement() {
                                         <td colSpan={3} className="py-12 text-center text-slate-400">လိုက်ခ်ပြုလုပ်သူ မရှိသေးပါ။</td>
                                     </tr>
                                 )}
-                                {news.likes?.map((likeUser: any, idx: number) => (
+                                {news.likes?.map((likeUser, idx) => (
                                     <tr key={likeUser._id || idx} className="hover:bg-slate-50 transition-colors">
                                         <td className="py-3 px-4 flex items-center gap-3">
                                             {likeUser.avatar ? (
@@ -165,7 +165,7 @@ export default function NewsInteractionsManagement() {
                                         <td colSpan={3} className="py-12 text-center text-slate-400">မှတ်ချက်များ မရှိသေးပါ။</td>
                                     </tr>
                                 )}
-                                {comments?.map((comment: any) => (
+                                {comments?.map((comment) => (
                                     <tr key={comment._id} className="hover:bg-slate-50 transition-colors">
                                         <td className="py-4 px-4">
                                             <div className="flex items-start gap-3">

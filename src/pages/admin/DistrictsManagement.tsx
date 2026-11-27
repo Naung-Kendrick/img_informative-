@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useGetAllDistrictsQuery, useDeleteDistrictMutation, useReorderDistrictsMutation } from "../../store/districtApiSlice";
 import type { District } from "../../store/districtApiSlice";
@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { useModal } from "../../context/ModalContext";
 import { getSafeExternalUrl } from "../../lib/sanitize";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 // DnD Kit Imports
 import {
@@ -145,14 +146,16 @@ export default function DistrictsManagement() {
     const canDelete = auth.user?.role === 3;
     const canEdit = (auth.user?.role ?? 0) >= 2;
 
-    useEffect(() => {
+    const [prevDistricts, setPrevDistricts] = useState<District[] | undefined>(undefined);
+    if (districts !== prevDistricts) {
+        setPrevDistricts(districts);
         if (districts && districts.length > 0) {
             setOrderedDistricts([...districts]);
             setReorderStatus("idle");
         } else {
             setOrderedDistricts([]);
         }
-    }, [districts]);
+    }
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -203,8 +206,8 @@ export default function DistrictsManagement() {
             showSuccess("အောင်မြင်ပါသည်", "ရုံးခွဲ အချက်အလက် ဖျက်သိမ်းပြီးပါပြီ");
             setDistrictToDelete(null);
             refetch();
-        } catch (err: any) {
-            showError("မအောင်မြင်ပါ", err?.data?.message || "ဖျက်သိမ်းခြင်း မအောင်မြင်ပါ");
+        } catch (err: unknown) {
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ဖျက်သိမ်းခြင်း မအောင်မြင်ပါ"));
         }
     };
 

@@ -63,6 +63,7 @@ export const ModalProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useModal = () => {
     const context = useContext(ModalContext);
     if (!context) {

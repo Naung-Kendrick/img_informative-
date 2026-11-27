@@ -8,6 +8,7 @@ import { Loader2, ArrowLeft, UploadCloud, ImageIcon, X, MapPin, PlusCircle, Rota
 import { useModal } from "../../context/ModalContext";
 import { addWatermarkToImage } from "../../lib/watermark";
 import { embedDateInContent } from "../../lib/dateUtils";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function CreateNews() {
     const navigate = useNavigate();
@@ -126,9 +127,9 @@ export default function CreateNews() {
                 status === "Published" ? "သတင်းကို အောင်မြင်စွာ လွှင့်တင်ပြီးပါပြီ" : "သတင်းကို မူကြမ်းအဖြစ် သိမ်းဆည်းပြီးပါပြီ",
                 () => navigate("/admin/news")
             );
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("❌ Failed to post news:", err);
-            showError("မအောင်မြင်ပါ", err?.data?.message || err?.message || "သတင်းတင်ခြင်း မအောင်မြင်ပါ။");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "သတင်းတင်ခြင်း မအောင်မြင်ပါ။"));
         }
     };
 

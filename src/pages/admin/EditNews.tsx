@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import TipTapEditor from "../../components/admin/TipTapEditor";
 import { useGetNewsByIdQuery, useUpdateNewsMutation, useUploadImageToS3Mutation } from "../../store/newsApiSlice";
@@ -46,29 +46,29 @@ export default function EditNews() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Sync state once data is fetched successfully
-    useEffect(() => {
-        if (article) {
-            setTitle(article.title);
-            setCategory(article.category);
+    const [syncedArticle, setSyncedArticle] = useState<typeof article>(undefined);
+    const [syncedDistrictsData, setSyncedDistrictsData] = useState<typeof districtsQuery.data>(undefined);
+    if (article && (article !== syncedArticle || districtsQuery.data !== syncedDistrictsData)) {
+        setSyncedArticle(article);
+        setSyncedDistrictsData(districtsQuery.data);
+        setTitle(article.title);
+        setCategory(article.category);
 
-            // District logic: check if existing value is in database-fetched list
-            const dVal = article.district || "";
-            const isInList = districtsList.some(d => d.name === dVal);
-            if (dVal && !isInList && districtsList.length > 0) {
-                // If we have a list but the value isn't there, it's custom
-                setIsCustomDistrict(true);
-                setCustomDistrict(dVal);
-            } else {
-                setDistrict(dVal);
-            }
-
-
-            setContent(cleanContentForDisplay(article.content));
-            setStatus(article.status);
-            setImagePreviews(article.images || []);
-            setCreatedAt(new Date(article.publishedDate || article.createdAt).toISOString().split("T")[0]);
+        const dVal = article.district || "";
+        const isInList = districtsList.some(d => d.name === dVal);
+        if (dVal && !isInList && districtsList.length > 0) {
+            setIsCustomDistrict(true);
+            setCustomDistrict(dVal);
+        } else {
+            setIsCustomDistrict(false);
+            setDistrict(dVal);
         }
-    }, [article, districtsList]);
+
+        setContent(cleanContentForDisplay(article.content));
+        setStatus(article.status);
+        setImagePreviews(article.images || []);
+        setCreatedAt(new Date(article.publishedDate || article.createdAt).toISOString().split("T")[0]);
+    }
 
     // ── Image Handlers ────────────────────────────────────────────────────────
     const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -206,7 +206,7 @@ export default function EditNews() {
                             </div>
                             <div className="space-y-2">
                                 <label className="text-sm font-semibold text-slate-700 padauk-bold">အခြေအနေပြောင်းရန်</label>
-                                <select value={status} onChange={(e) => setStatus(e.target.value as any)} className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#808080]/20 focus:border-[#808080] transition-all font-semibold">
+                                <select value={status} onChange={(e) => setStatus(e.target.value as "Draft" | "Published" | "Pending")} className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#808080]/20 focus:border-[#808080] transition-all font-semibold">
                                     <option value="Draft">Draft (မူကြမ်း)</option>
                                     <option value="Pending">Pending (အတည်ပြုရန်)</option>
                                     <option value="Published">Published (လွှင့်မည်)</option>

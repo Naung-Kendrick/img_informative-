@@ -8,8 +8,13 @@ import { motion, AnimatePresence } from 'framer-motion';
  * 🛰️ Listens for Service Worker events to handle updates and installation prompts.
  * 🚀 Goal: Immediate user feedback when new content/features are available.
  */
+interface BeforeInstallPromptEvent extends Event {
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export default function PwaUpdater() {
-    const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+    const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
     const [showInstallBtn, setShowInstallBtn] = useState(false);
 
     const {
@@ -17,15 +22,15 @@ export default function PwaUpdater() {
         needRefresh: [needRefresh, setNeedRefresh],
         updateServiceWorker,
     } = useRegisterSW({
-        onRegisterError(error: any) {
+        onRegisterError(error: unknown) {
             console.error('SW Registration Error:', error);
         },
     });
 
     useEffect(() => {
-        const handler = (e: any) => {
+        const handler = (e: Event) => {
             e.preventDefault();
-            setDeferredPrompt(e);
+            setDeferredPrompt(e as BeforeInstallPromptEvent);
             setShowInstallBtn(true);
         };
 

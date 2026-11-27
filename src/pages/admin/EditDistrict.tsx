@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useGetDistrictByIdQuery, useUpdateDistrictMutation } from "../../store/districtApiSlice";
 import { Loader2, ArrowLeft, Save, UploadCloud, X, MapPin, Phone, Link as LinkIcon, Building, UserCircle } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function EditDistrict() {
     const { id } = useParams<{ id: string }>();
@@ -23,16 +24,16 @@ export default function EditDistrict() {
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-        if (district) {
-            setName(district.name);
-            setAddress(district.address);
-            setPhone(district.phone);
-            setOfficerInCharge(district.officerInCharge || "");
-            setMapUrl(district.mapUrl || "");
-            setImagePreview(district.coverImage);
-        }
-    }, [district]);
+    const [syncedDistrict, setSyncedDistrict] = useState<typeof district>(undefined);
+    if (district && district !== syncedDistrict) {
+        setSyncedDistrict(district);
+        setName(district.name);
+        setAddress(district.address);
+        setPhone(district.phone);
+        setOfficerInCharge(district.officerInCharge || "");
+        setMapUrl(district.mapUrl || "");
+        setImagePreview(district.coverImage);
+    }
 
     const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -82,9 +83,9 @@ export default function EditDistrict() {
             await updateDistrict({ id: id!, data: formData }).unwrap();
 
             showSuccess("အောင်မြင်ပါသည်", "ရုံးခွဲအချက်အလက် ပြင်ဆင်ပြီးပါပြီ", () => navigate("/admin/districts"));
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err);
-            showError("မအောင်မြင်ပါ", err?.data?.message || "ပြင်ဆင်ခြင်း မအောင်မြင်ပါ");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ပြင်ဆင်ခြင်း မအောင်မြင်ပါ"));
         }
     };
 

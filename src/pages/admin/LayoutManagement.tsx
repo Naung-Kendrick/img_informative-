@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGetLayoutQuery, useUpdateLayoutMutation } from "../../store/layoutApiSlice";
 import type { ILayoutSection } from "../../store/layoutApiSlice";
@@ -91,13 +91,13 @@ export default function LayoutManagement() {
     
     const [sections, setSections] = useState<ILayoutSection[]>([]);
     const [hasChanges, setHasChanges] = useState(false);
+    const [prevInitialLayout, setPrevInitialLayout] = useState<ILayoutSection[] | undefined>(undefined);
 
-    useEffect(() => {
-        if (initialLayout) {
-            setSections([...initialLayout].sort((a,b) => a.order - b.order));
-            setHasChanges(false);
-        }
-    }, [initialLayout]);
+    if (initialLayout && initialLayout !== prevInitialLayout) {
+        setPrevInitialLayout(initialLayout);
+        setSections([...initialLayout].sort((a, b) => a.order - b.order));
+        setHasChanges(false);
+    }
 
     const sensors = useSensors(
         useSensor(PointerSensor),

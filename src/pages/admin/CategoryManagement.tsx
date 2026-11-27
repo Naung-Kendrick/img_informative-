@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
     Loader2,
     Plus,
@@ -17,6 +17,7 @@ import {
     useReorderCategoriesMutation,
 } from "../../store/categoryApiSlice";
 import type { Category } from "../../store/categoryApiSlice";
+import { getApiErrorMessage } from "../../lib/apiError";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { useModal } from "../../context/ModalContext";
@@ -137,20 +138,22 @@ export default function CategoryManagement() {
     const canDelete = role >= 3;
 
     const { data, isLoading, isError, refetch } = useGetAllCategoriesQuery();
-    const categories = data?.categories || [];
 
     const [orderedCategories, setOrderedCategories] = useState<Category[]>([]);
     const [reorderStatus, setReorderStatus] = useState<"idle" | "changed" | "saving" | "saved">("idle");
+    const [syncedCatData, setSyncedCatData] = useState<typeof data>(undefined);
 
     // Sync sorted categories from API when data changes
-    useEffect(() => {
+    if (data !== syncedCatData) {
+        setSyncedCatData(data);
+        const categories = data?.categories || [];
         if (categories.length > 0) {
             setOrderedCategories([...categories].sort((a, b) => a.order - b.order));
             setReorderStatus("idle");
         } else {
             setOrderedCategories([]);
         }
-    }, [categories]);
+    }
 
     const [createCategory, { isLoading: isCreating }] = useCreateCategoryMutation();
     const [updateCategory, { isLoading: isUpdating }] = useUpdateCategoryMutation();
@@ -228,9 +231,9 @@ export default function CategoryManagement() {
             showSuccess("အောင်မြင်ပါသည်", modalMode === "create" ? "ကဏ္ဍအသစ် တည်ဆောက်ပြီးပါပြီ" : "ကဏ္ဍကို ပြင်ဆင်ပြီးပါပြီ");
             setShowModal(false);
             refetch();
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Failed to save category:", err);
-            showError("မအောင်မြင်ပါ", err?.data?.message || err?.message || "လုပ်ဆောင်မှု မအောင်မြင်ပါ။");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "လုပ်ဆောင်မှု မအောင်မြင်ပါ။"));
         }
     };
 
@@ -241,9 +244,9 @@ export default function CategoryManagement() {
             setDeleteId(null);
             showSuccess("အောင်မြင်ပါသည်", "ကဏ္ဍကို အောင်မြင်စွာ ဖျက်သိမ်းပြီးပါပြီ");
             refetch();
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Failed to delete category:", err);
-            showError("မအောင်မြင်ပါ", err?.data?.message || err?.message || "ဖျက်သိမ်းရန် မအောင်မြင်ပါ။");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ဖျက်သိမ်းရန် မအောင်မြင်ပါ။"));
         }
     };
 

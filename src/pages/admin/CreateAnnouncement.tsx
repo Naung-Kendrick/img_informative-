@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useCreateAnnouncementMutation, useUploadAnnouncementImageToS3Mutation } from "../../store/announcementApiSlice";
 import { Loader2, ArrowLeft, Save, UploadCloud, X, FileText } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function CreateAnnouncement() {
     const navigate = useNavigate();
@@ -90,9 +91,9 @@ export default function CreateAnnouncement() {
             }).unwrap();
 
             showSuccess("အောင်မြင်ပါသည်", "ထုတ်ပြန်ချက်အသစ် အောင်မြင်စွာ တင်ပြီးပါပြီ", () => navigate("/admin/announcements"));
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Failed to create announcement:", err);
-            showError("မအောင်မြင်ပါ", err?.data?.message || "ထုတ်ပြန်ချက်အသစ်တင်ခြင်း မအောင်မြင်ပါ။");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ထုတ်ပြန်ချက်အသစ်တင်ခြင်း မအောင်မြင်ပါ။"));
         }
     };
 

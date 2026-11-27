@@ -32,7 +32,9 @@ import { useState, useEffect, useRef } from "react";
 
 const playPendingNotificationSound = () => {
     try {
-        const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const AC = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AC) return;
+        const audioCtx = new AC();
         const playBeep = (time: number, freq: number) => {
             const oscillator = audioCtx.createOscillator();
             const gainNode = audioCtx.createGain();
@@ -48,7 +50,9 @@ const playPendingNotificationSound = () => {
         };
         playBeep(audioCtx.currentTime, 440);
         playBeep(audioCtx.currentTime + 0.35, 440);
-    } catch { }
+    } catch {
+        // Ignore browser autoplay restrictions when audio cannot play
+    }
 };
 
 export default function AdminLayout() {
@@ -127,7 +131,7 @@ export default function AdminLayout() {
     useEffect(() => {
         if (allNews && allNews.length > 0) {
             let hasNewPending = false;
-            let newestPending = null;
+            let newestPending: (typeof allNews)[number] | null = null;
 
             allNews.forEach(news => {
                 if (news.status === 'Pending') {
@@ -142,14 +146,21 @@ export default function AdminLayout() {
             });
 
             if (hasNewPending && newestPending && role >= 2) {
+                const pendingItem = newestPending as (typeof allNews)[number];
                 playPendingNotificationSound();
-                setToastMessage({
-                    id: (newestPending as any)._id,
-                    name: (newestPending as any).author?.name || "ဝန်ထမ်း",
-                    subject: `သတင်းအသစ်: ${(newestPending as any).title}`,
-                    type: 'pendingPost'
-                });
-                setTimeout(() => setToastMessage(null), 8000);
+                const showTimer = setTimeout(() => {
+                    setToastMessage({
+                        id: pendingItem._id,
+                        name: pendingItem.author?.name || "ဝန်ထမ်း",
+                        subject: `သတင်းအသစ်: ${pendingItem.title}`,
+                        type: 'pendingPost'
+                    });
+                }, 0);
+                const hideTimer = setTimeout(() => setToastMessage(null), 8000);
+                return () => {
+                    clearTimeout(showTimer);
+                    clearTimeout(hideTimer);
+                };
             }
         }
     }, [allNews, role]);
@@ -157,7 +168,7 @@ export default function AdminLayout() {
     useEffect(() => {
         if (allAnnouncements && allAnnouncements.length > 0) {
             let hasNewPending = false;
-            let newestPending = null;
+            let newestPending: (typeof allAnnouncements)[number] | null = null;
 
             allAnnouncements.forEach(ann => {
                 if (ann.status === 'Pending') {
@@ -172,14 +183,21 @@ export default function AdminLayout() {
             });
 
             if (hasNewPending && newestPending && role >= 2) {
+                const pendingItem = newestPending as (typeof allAnnouncements)[number];
                 playPendingNotificationSound();
-                setToastMessage({
-                    id: (newestPending as any)._id,
-                    name: "ဝန်ထမ်း",
-                    subject: `ထုတ်ပြန်ချက်အသစ်: ${(newestPending as any).title}`,
-                    type: 'pendingPost'
-                });
-                setTimeout(() => setToastMessage(null), 8000);
+                const showTimer = setTimeout(() => {
+                    setToastMessage({
+                        id: pendingItem._id,
+                        name: "ဝန်ထမ်း",
+                        subject: `ထုတ်ပြန်ချက်အသစ်: ${pendingItem.title}`,
+                        type: 'pendingPost'
+                    });
+                }, 0);
+                const hideTimer = setTimeout(() => setToastMessage(null), 8000);
+                return () => {
+                    clearTimeout(showTimer);
+                    clearTimeout(hideTimer);
+                };
             }
         }
     }, [allAnnouncements, role]);
@@ -188,7 +206,7 @@ export default function AdminLayout() {
         const pages = [...(services || []), ...(districts || [])];
         if (pages.length > 0) {
             let hasNewPending = false;
-            let newestPending = null;
+            let newestPending: (typeof pages)[number] | null = null;
 
             pages.forEach(page => {
                 if (page.status === 'Pending') {
@@ -203,14 +221,21 @@ export default function AdminLayout() {
             });
 
             if (hasNewPending && newestPending && role >= 2) {
+                const pendingItem = newestPending as (typeof pages)[number];
                 playPendingNotificationSound();
-                setToastMessage({
-                    id: (newestPending as any)._id,
-                    name: "ဝန်ထမ်း",
-                    subject: `စာမျက်နှာအသစ်: ${(newestPending as any).title}`,
-                    type: 'pendingPost'
-                });
-                setTimeout(() => setToastMessage(null), 8000);
+                const showTimer = setTimeout(() => {
+                    setToastMessage({
+                        id: pendingItem._id,
+                        name: "ဝန်ထမ်း",
+                        subject: `စာမျက်နှာအသစ်: ${pendingItem.title}`,
+                        type: 'pendingPost'
+                    });
+                }, 0);
+                const hideTimer = setTimeout(() => setToastMessage(null), 8000);
+                return () => {
+                    clearTimeout(showTimer);
+                    clearTimeout(hideTimer);
+                };
             }
         }
     }, [services, districts, role]);

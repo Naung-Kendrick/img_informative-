@@ -28,6 +28,7 @@ import { cn } from "../../lib/utils";
 import { Skeleton } from "../../components/ui/skeleton";
 import { LoadingButton } from "../../components/feedback/loading-button";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 /**
  * NOH Agent Workspace
@@ -85,8 +86,8 @@ export default function NOHAgentWorkspace() {
             if (activeTab !== status) {
                 setSelectedId(null);
             }
-        } catch (err: any) {
-            showError("မအောင်မြင်ပါ", err.data?.message || "ပြင်ဆင်ခြင်း မအောင်မြင်ပါ။");
+        } catch (err: unknown) {
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ပြင်ဆင်ခြင်း မအောင်မြင်ပါ။"));
         }
     };
 
@@ -99,7 +100,7 @@ export default function NOHAgentWorkspace() {
             await deleteReport(selectedId).unwrap();
             showSuccess("အောင်မြင်ပါသည်", "အစီရင်ခံစာကို ဖျက်သိမ်းပြီးပါပြီ");
             setSelectedId(null);
-        } catch (err: any) {
+        } catch {
             showError("မအောင်မြင်ပါ", "ဖျက်သိမ်းခြင်း မအောင်မြင်ပါ။");
         }
     };

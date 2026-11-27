@@ -6,6 +6,7 @@ import { Loader2, Trash2, UserCog, User as UserIcon, ShieldCheck, ShieldAlert, A
 import type { User } from "../../store/authSlice";
 import { Skeleton } from "../../components/ui/skeleton";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 const ROLES = [
     { value: 0, label: "အသုံးပြုသူ", eng: "Regular User" },
@@ -101,9 +102,9 @@ export default function UserManagement() {
             setCreatePhone("");
             setCreateRole(1);
             refetch();
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Failed to create user:", err);
-            showError("မအောင်မြင်ပါ", err?.data?.message || "အကောင့်ဖွင့်ခြင်း မအောင်မြင်ပါ။");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "အကောင့်ဖွင့်ခြင်း မအောင်မြင်ပါ။"));
         }
     };
 

@@ -6,7 +6,8 @@ import {
     useGetAllFaqsQuery,
     useCreateFaqMutation,
     useUpdateFaqMutation,
-    useDeleteFaqMutation
+    useDeleteFaqMutation,
+    type Faq,
 } from "../../store/faqApiSlice";
 
 export default function FaqManagement() {
@@ -36,7 +37,7 @@ export default function FaqManagement() {
         setIsAddOpen(false);
     };
 
-    const handleEdit = (faq: any) => {
+    const handleEdit = (faq: Faq) => {
         setQuestion(faq.question);
         setAnswer(faq.answer);
         setIsActive(faq.isActive);
@@ -64,7 +65,7 @@ export default function FaqManagement() {
                 showSuccess("အောင်မြင်ပါသည်", "FAQ အသစ်ထည့်သွင်းခြင်း ပြီးဆုံးပါပြီ။");
             }
             resetForm();
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Failed to save FAQ:", error);
             showError("မအောင်မြင်ပါ", "FAQ သိမ်းဆည်းခြင်း မအောင်မြင်ပါ။");
         }

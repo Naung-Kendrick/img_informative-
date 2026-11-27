@@ -1,28 +1,25 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import TipTapEditor from "../../components/admin/TipTapEditor";
 import { useCreatePageMutation } from "../../store/pageApiSlice";
 import { useUploadImageToS3Mutation } from "../../store/newsApiSlice"; // Generic S3 upload
 import { Loader2, ArrowLeft, UploadCloud, ImageIcon, X, Hash } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function CreatePage() {
     const navigate = useNavigate();
     const { showSuccess, showError } = useModal();
     const [searchParams] = useSearchParams();
+    const initialSectionParam = searchParams.get("section");
+    const defaultSection: "services" | "districts" | "" =
+        initialSectionParam === "services" || initialSectionParam === "districts" ? initialSectionParam : "";
 
     // ── Form State ──────────────────────────────────────────────────────────
     const [title, setTitle] = useState("");
-    const [section, setSection] = useState<"services" | "districts" | "">("");
+    const [section, setSection] = useState<"services" | "districts" | "">(defaultSection);
     const [order, setOrder] = useState<number>(0);
     const [content, setContent] = useState("<p>အကြောင်းအရာများကို ဤနေရာတွင် စတင်ရေးသားပါ...</p>");
-
-    useEffect(() => {
-        const sectionParam = searchParams.get("section");
-        if (sectionParam === "services" || sectionParam === "districts") {
-            setSection(sectionParam);
-        }
-    }, [searchParams]);
 
     // ── Image State ─────────────────────────────────────────────────────────
     const [imageFile, setImageFile] = useState<File | null>(null);
@@ -100,9 +97,9 @@ export default function CreatePage() {
 
             showSuccess("အောင်မြင်ပါသည်", "စာမျက်နှာအသစ် ဖန်တီးမှု အောင်မြင်ပါသည်", () => navigate(`/admin/${section === "services" ? "services" : "districts"}`));
 
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("❌ Failed to create page:", err);
-            const message = err?.data?.message || err?.message || "စာမျက်နှာဖန်တီးခြင်း မအောင်မြင်ပါ။";
+            const message = getApiErrorMessage(err, "စာမျက်နှာဖန်တီးခြင်း မအောင်မြင်ပါ။");
             showError("မအောင်မြင်ပါ", message);
         }
     };
@@ -154,7 +151,7 @@ export default function CreatePage() {
                             </label>
                             <select
                                 value={section}
-                                onChange={(e) => setSection(e.target.value as any)}
+                                onChange={(e) => setSection(e.target.value as "services" | "districts" | "")}
                                 className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#808080]/20 focus:border-[#808080] transition-all padauk-regular"
                             >
                                 <option value="">ရွေးချယ်ပါ</option>

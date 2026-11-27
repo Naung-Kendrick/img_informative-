@@ -46,12 +46,15 @@ export default function Navbar() {
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedQuery, setDebouncedQuery] = useState("");
-    const [isSearching, setIsSearching] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [prevPathname, setPrevPathname] = useState(location.pathname);
 
-    useEffect(() => {
-        setIsMobileMenuOpen(false);
-    }, [location.pathname]);
+    if (prevPathname !== location.pathname) {
+        setPrevPathname(location.pathname);
+        if (isMobileMenuOpen) {
+            setIsMobileMenuOpen(false);
+        }
+    }
 
     const searchRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -68,10 +71,16 @@ export default function Navbar() {
         return location.pathname.startsWith(path);
     };
 
+    const closeSearch = () => {
+        setSearchOpen(false);
+        setSearchQuery("");
+        setDebouncedQuery("");
+    };
+
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-                setSearchOpen(false);
+                closeSearch();
             }
         };
         document.addEventListener("mousedown", handleClickOutside);
@@ -81,26 +90,20 @@ export default function Navbar() {
     useEffect(() => {
         if (searchOpen && inputRef.current) {
             inputRef.current.focus();
-        } else {
-            setSearchQuery("");
-            setDebouncedQuery("");
         }
     }, [searchOpen]);
 
     // Debounce Logic
     useEffect(() => {
-        if (searchQuery.trim().length >= 2) {
-            setIsSearching(true);
-            const handler = setTimeout(() => {
-                setDebouncedQuery(searchQuery);
-                setIsSearching(false);
-            }, 400);
-            return () => clearTimeout(handler);
-        } else {
-            setDebouncedQuery("");
-            setIsSearching(false);
-        }
+        const trimmed = searchQuery.trim();
+        const delay = trimmed.length >= 2 ? 400 : 0;
+        const handler = setTimeout(() => {
+            setDebouncedQuery(trimmed.length >= 2 ? searchQuery : "");
+        }, delay);
+        return () => clearTimeout(handler);
     }, [searchQuery]);
+
+    const isSearching = searchQuery.trim().length >= 2 && debouncedQuery !== searchQuery;
 
     const liveResults = useMemo(() => {
         if (debouncedQuery.trim().length < 2) return [];

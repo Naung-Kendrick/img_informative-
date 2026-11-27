@@ -1,9 +1,9 @@
-import { useState, type HTMLAttributes } from "react";
+import { useState, type ImgHTMLAttributes } from "react";
 import { Skeleton } from "../ui/skeleton";
 import { cn } from "../../lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-interface ImageWithSkeletonProps extends HTMLAttributes<HTMLImageElement> {
+interface ImageWithSkeletonProps extends ImgHTMLAttributes<HTMLImageElement> {
     src?: string;
     alt?: string;
     className?: string;
@@ -42,7 +42,7 @@ export function ImageWithSkeleton({
                         className,
                         imageClassName
                     )}
-                    {...(props as any)}
+                    {...props}
                 />
             )}
 

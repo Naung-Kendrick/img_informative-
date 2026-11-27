@@ -140,7 +140,7 @@ export default function HotNewsManagement() {
                                         <td className="px-6 py-4 text-slate-500">
                                             <div className="flex items-center gap-2">
                                                 <Calendar size={14} />
-                                                {new Date(item.createdAt || Date.now()).toLocaleDateString("en-GB")}
+                                                {item.createdAt ? new Date(item.createdAt).toLocaleDateString("en-GB") : "-"}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-right">

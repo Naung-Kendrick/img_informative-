@@ -131,7 +131,7 @@ export default function ReportsManagement() {
                             {stats.topLiked.length === 0 ? (
                                 <div className="text-center p-8 text-slate-500">သတင်းမှတ်တမ်း မရှိသေးပါ</div>
                             ) : (
-                                stats.topLiked.map((item: any, index: number) => (
+                                stats.topLiked.map((item, index: number) => (
                                     <div
                                         key={item._id}
                                         className="flex items-start gap-3.5 p-3.5 rounded-xl hover:bg-slate-800/40 border border-slate-800/60 transition-all group"
@@ -191,7 +191,7 @@ export default function ReportsManagement() {
                             {stats.topViews.length === 0 ? (
                                 <div className="col-span-full text-center p-8 text-slate-500">ကြည့်ရှုမှုမှတ်တမ်း မရှိသေးပါ</div>
                             ) : (
-                                stats.topViews.map((item: any, index: number) => (
+                                stats.topViews.map((item, index: number) => (
                                     <div
                                         key={item._id}
                                         className="relative flex flex-col p-5 bg-[#0a101d] rounded-2xl border border-slate-800 hover:border-indigo-500/40 hover:bg-[#10182b] transition-all group overflow-hidden"

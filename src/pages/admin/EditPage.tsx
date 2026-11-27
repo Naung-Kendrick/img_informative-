@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import TipTapEditor from "../../components/admin/TipTapEditor";
 import { useGetPageByIdQuery, useUpdatePageMutation } from "../../store/pageApiSlice";
@@ -28,16 +28,16 @@ export default function EditPage() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Sync state once data is fetched successfully
-    useEffect(() => {
-        if (page) {
-            setTitle(page.title);
-            setSection(page.section);
-            setContent(page.content);
-            setStatus(page.status);
-            setOrder(page.order || 0);
-            setImagePreview(page.bannerImage || null);
-        }
-    }, [page]);
+    const [syncedPage, setSyncedPage] = useState<typeof page>(undefined);
+    if (page && page !== syncedPage) {
+        setSyncedPage(page);
+        setTitle(page.title);
+        setSection(page.section);
+        setContent(page.content);
+        setStatus(page.status);
+        setOrder(page.order || 0);
+        setImagePreview(page.bannerImage || null);
+    }
 
     // ── Image Handlers ────────────────────────────────────────────────────────
     const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,7 +167,7 @@ export default function EditPage() {
                                 </label>
                                 <select
                                     value={section}
-                                    onChange={(e) => setSection(e.target.value as any)}
+                                    onChange={(e) => setSection(e.target.value as "services" | "districts")}
                                     className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#808080]/20 focus:border-[#808080] transition-all padauk-regular"
                                 >
                                     <option value="services">ဝန်ဆောင်မှုများ (Services)</option>
@@ -182,7 +182,7 @@ export default function EditPage() {
                                 </label>
                                 <select
                                     value={status}
-                                    onChange={(e) => setStatus(e.target.value as any)}
+                                    onChange={(e) => setStatus(e.target.value as "Draft" | "Published" | "Pending")}
                                     className="w-full bg-slate-50 border border-slate-200 text-slate-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#808080]/20 focus:border-[#808080] transition-all font-semibold"
                                 >
                                     <option value="Draft">Draft (မူကြမ်း)</option>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useCreateDistrictMutation } from "../../store/districtApiSlice";
 import { Loader2, ArrowLeft, Save, UploadCloud, X, MapPin, Phone, Link as LinkIcon, Building, UserCircle } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function CreateDistrict() {
     const navigate = useNavigate();
@@ -63,9 +64,9 @@ export default function CreateDistrict() {
             await createDistrict(formData).unwrap();
 
             showSuccess("အောင်မြင်ပါသည်", "ရုံးခွဲအသစ် ထည့်သွင်းပြီးပါပြီ", () => navigate("/admin/districts"));
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err);
-            showError("မအောင်မြင်ပါ", err?.data?.message || "ထည့်သွင်းခြင်း မအောင်မြင်ပါ");
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "ထည့်သွင်းခြင်း မအောင်မြင်ပါ"));
         }
     };
 

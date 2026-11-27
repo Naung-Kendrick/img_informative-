@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import {
@@ -20,6 +20,7 @@ import {
     CheckCircle2
 } from "lucide-react";
 import { useModal } from "../../context/ModalContext";
+import { getApiErrorMessage } from "../../lib/apiError";
 
 export default function ContactInfoManagement() {
     const { user } = useSelector((state: RootState) => state.auth);
@@ -42,22 +43,22 @@ export default function ContactInfoManagement() {
         map_embed_url: ""
     });
 
-    useEffect(() => {
-        if (contactInfo) {
-            setFormData({
-                address_en: contactInfo.address_en || "",
-                address_mm: contactInfo.address_mm || "",
-                phone: contactInfo.phone || "",
-                email: contactInfo.email || "",
-                facebook: contactInfo.facebook || "",
-                telegram: contactInfo.telegram || "",
-                viber: contactInfo.viber || "",
-                working_hours_en: contactInfo.working_hours_en || "",
-                working_hours_mm: contactInfo.working_hours_mm || "",
-                map_embed_url: contactInfo.map_embed_url || ""
-            });
-        }
-    }, [contactInfo]);
+    const [syncedInfo, setSyncedInfo] = useState<typeof contactInfo>(undefined);
+    if (contactInfo && contactInfo !== syncedInfo) {
+        setSyncedInfo(contactInfo);
+        setFormData({
+            address_en: contactInfo.address_en || "",
+            address_mm: contactInfo.address_mm || "",
+            phone: contactInfo.phone || "",
+            email: contactInfo.email || "",
+            facebook: contactInfo.facebook || "",
+            telegram: contactInfo.telegram || "",
+            viber: contactInfo.viber || "",
+            working_hours_en: contactInfo.working_hours_en || "",
+            working_hours_mm: contactInfo.working_hours_mm || "",
+            map_embed_url: contactInfo.map_embed_url || ""
+        });
+    }
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -69,8 +70,8 @@ export default function ContactInfoManagement() {
         try {
             await updateContactInfo(formData).unwrap();
             showSuccess("အောင်မြင်ပါသည်", "ဆက်သွယ်ရန် အချက်အလက်များကို သိမ်းဆည်းပြီးပါပြီ။");
-        } catch (err: any) {
-            showError("မအောင်မြင်ပါ", err?.data?.message || "Failed to update contact information");
+        } catch (err: unknown) {
+            showError("မအောင်မြင်ပါ", getApiErrorMessage(err, "Failed to update contact information"));
         }
     };
 

@@ -4,6 +4,7 @@ import { useSubmitContactMutation } from "../store/contactApiSlice";
 import { useGetContactInfoQuery } from "../store/contactInfoApiSlice";
 import { MapPin, Send, Loader2, CheckCircle2, Clock, Phone, Mail } from "lucide-react";
 import { useModal } from "../context/ModalContext";
+import { getApiErrorMessage } from "../lib/apiError";
 
 /**
  * Public Contact page with a working submission form.
@@ -41,9 +42,9 @@ export default function Contact() {
 
             // Auto-dismiss success after 5s
             setTimeout(() => setSuccess(false), 5000);
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Failed to submit:", err);
-            const msg = err?.data?.message || t("contact.error");
+            const msg = getApiErrorMessage(err, t("contact.error"));
             showError("မအောင်မြင်ပါ", msg);
         }
     };
